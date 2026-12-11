@@ -323,3 +323,15 @@ def serve_frontend():
     if not html_path.exists():
         html_path = BASE_DIR / "templates" / "index.html"
     return FileResponse(html_path)
+
+from pathlib import Path
+from fastapi.responses import HTMLResponse
+
+BASE_DIR = Path(__file__).resolve().parent
+
+@app.get("/", response_class=HTMLResponse)
+def serve_frontend():
+    for path in (BASE_DIR / "index.html", BASE_DIR  / "index.html"):
+        if path.exists():
+            return path.read_text(encoding="utf-8")
+    raise HTTPException(status_code=404, detail="index.html topilmadi")
