@@ -1,41 +1,3 @@
-
-import os
-import json
-from flask import Flask, render_template, request, jsonify
-
-app = Flask(__name__)
-STATE_FILE = "state.json"
-
-def read_state():
-    if os.path.exists(STATE_FILE):
-        try:
-            with open(STATE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"initialized": False}
-
-def write_state(data):
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-
-@app.route("/")
-def index():
-    return render_template("index.html")
-
-@app.route("/api/state", methods=["GET", "POST"])
-def api_state():
-    if request.method == "POST":
-        data = request.get_json(silent=True)
-        if isinstance(data, dict):
-            write_state(data)
-            return jsonify({"ok": True})
-        return jsonify({"ok": False}), 400
-    return jsonify(read_state())
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
 import os
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, Depends, HTTPException
@@ -62,7 +24,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 
-# ==================== POSTGRESQL JADVALLARI (pgAdmin'da ko'rinadi) ====================
+# ==================== POSTGRESQL JADVALLARI ====================
 
 class SystemSetting(Base):
     __tablename__ = "system_settings"
@@ -335,41 +297,3 @@ def save_state(payload: StatePayload, db: Session = Depends(get_db)):
 @app.get("/")
 def serve_frontend():
     return FileResponse("index.html")
-
-import os
-import json
-from flask import Flask, render_template, request, jsonify
-
-app = Flask(__name__)
-STATE_FILE = "state.json"
-
-def read_state():
-    if os.path.exists(STATE_FILE):
-        try:
-            with open(STATE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"initialized": False}
-
-def write_state(data):
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-
-@app.route("/")
-def index():
-    return render_template("index.html")
-
-@app.route("/api/state", methods=["GET", "POST"])
-def api_state():
-    if request.method == "POST":
-        data = request.get_json(silent=True)
-        if isinstance(data, dict):
-            write_state(data)
-            return jsonify({"ok": True})
-        return jsonify({"ok": False}), 400
-    return jsonify(read_state())
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
