@@ -10,6 +10,20 @@ from sqlalchemy import (
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from dotenv import load_dotenv
 
+
+
+from pathlib import Path
+from fastapi.responses import HTMLResponse
+
+BASE_DIR = Path(__file__).resolve().parent
+
+@app.get("/", response_class=HTMLResponse)
+def serve_frontend():
+    for candidate in (BASE_DIR / "index.html", BASE_DIR / "templates" / "index.html"):
+        if candidate.exists():
+            return candidate.read_text(encoding="utf-8")
+    raise HTTPException(status_code=404, detail="index.html topilmadi")
+
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
