@@ -297,3 +297,15 @@ def save_state(payload: StatePayload, db: Session = Depends(get_db)):
 @app.get("/")
 def serve_frontend():
     return FileResponse("index.html")
+
+
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+
+@app.get("/")
+def serve_frontend():
+    html_path = BASE_DIR / "index.html"
+    if not html_path.exists():
+        html_path = BASE_DIR / "templates" / "index.html"
+    return FileResponse(html_path)
