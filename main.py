@@ -1,34 +1,22 @@
 import os
-from typing import Any, Dict, List, Optional
-from fastapi import FastAPI, Depends, HTTPException
-from fastapi.responses import FileResponse
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from sqlalchemy import (
-    create_engine, Column, String, Integer, BigInteger, Boolean, JSON
-)
-from sqlalchemy.orm import declarative_base, sessionmaker, Session
-from dotenv import load_dotenv
-
-
-
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
-
-BASE_DIR = Path(__file__).resolve().parent
-
-@app.get("/", response_class=HTMLResponse)
-def serve_frontend():
-    for candidate in (BASE_DIR / "index.html", BASE_DIR / "templates" / "index.html"):
-        if candidate.exists():
-            return candidate.read_text(encoding="utf-8")
-    raise HTTPException(status_code=404, detail="index.html topilmadi")
+from pydantic import BaseModel
+from sqlalchemy import BigInteger, Boolean, Column, Integer, JSON, String, create_engine
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL topilmadi! Lokal uchun .env, Render uchun Environment bo'limiga kiriting.")
+    raise RuntimeError(
+        "DATABASE_URL topilmadi! Lokal uchun .env, Render uchun Environment bo'limiga kiriting."
+    )
 
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
@@ -36,6 +24,7 @@ if DATABASE_URL.startswith("postgres://"):
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
+BASE_DIR = Path(__file__).resolve().parent
 
 
 # ==================== POSTGRESQL JADVALLARI ====================
@@ -135,6 +124,14 @@ class StatePayload(BaseModel):
     menu: List[Dict[str, Any]] = []
     orders: List[Dict[str, Any]] = []
     updatedAt: int = 0
+
+
+@app.get("/", response_class=HTMLResponse)
+def serve_frontend():
+    for candidate in (BASE_DIR / "index.html", BASE_DIR / "Index_2.html", BASE_DIR / "templates" / "index.html"):
+        if candidate.exists():
+            return candidate.read_text(encoding="utf-8")
+    raise HTTPException(status_code=404, detail="index.html topilmadi")
 
 
 @app.get("/api/state")
@@ -306,32 +303,3 @@ def save_state(payload: StatePayload, db: Session = Depends(get_db)):
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.get("/")
-def serve_frontend():
-    return FileResponse("index.html")
-
-
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parent
-
-@app.get("/")
-def serve_frontend():
-    html_path = BASE_DIR / "index.html"
-    if not html_path.exists():
-        html_path = BASE_DIR / "templates" / "index.html"
-    return FileResponse(html_path)
-
-from pathlib import Path
-from fastapi.responses import HTMLResponse
-
-BASE_DIR = Path(__file__).resolve().parent
-
-@app.get("/", response_class=HTMLResponse)
-def serve_frontend():
-    for path in (BASE_DIR / "index.html", BASE_DIR  / "index.html"):
-        if path.exists():
-            return path.read_text(encoding="utf-8")
-    raise HTTPException(status_code=404, detail="index.html topilmadi")
